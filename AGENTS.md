@@ -9,6 +9,65 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
+## Development workflow
+
+This repo follows the spec-driven loop in `docs/WORKFLOW.md` (skills and slash
+commands under `.claude/`, adapted from ricardowendell/agent-skills — see
+`.claude/skills/NOTICE.md`). The loop and the command map live there; this file
+does not repeat them.
+
+### Stack
+
+TypeScript, React 19, TanStack Start/Router, Vite, pixi.js v7 + gsap.
+Linter: ESLint (`eslint.config.js`). Formatter: Prettier (`.prettierrc`). Tests:
+Vitest (`vitest.config.ts`, `src/test/`). Hook manager: none yet.
+Package manager: **unresolved** — `bun.lock` + `bunfig.toml` and
+`package-lock.json` are both tracked (BL-001). Until it is decided, do not run an
+install that rewrites either lockfile. The manifests own the versions.
+
+### Where the rules live
+
+- `docs/architecture.md` — architecture rules; the only normative owner. The
+  "Game architecture" list below is its origin and must stay consistent with it.
+- `docs/pipeline.md` — gates, release tier and merge policy.
+- `docs/specs/` — `SPEC-NNNN-*.md`. Specs with `release: "baseline"` record
+  behaviour that already existed when the workflow was adopted
+  (reverse-engineered); their acceptance criteria carry the baseline
+  requirement id and its status.
+- `docs/backlog/` — `now-next-later.md` and `release-plan.md`.
+- `docs/system/` — descriptions only (overview, known inconsistencies, test
+  coverage).
+- `docs/decisions/` — ADRs. None yet; candidate decisions wait in `docs/inbox/`.
+- `docs/product/` and `docs/principles/` do not exist yet: existing product
+  material (`roadmap.md`, `.lovable/north-star/`, `.lovable/plan/`) has to go
+  through `/triage` first. Open question: who confirms vision, scope and voice?
+
+### Commands this project has
+
+From `package.json` (run with the package manager once BL-001 decides it):
+`dev`, `build`, `build:dev`, `preview`, `lint` (eslint), `format` (prettier
+--write), `test` (vitest run), `test:watch`. There is no `typecheck` script and no
+docs-check yet. If a command is not listed here, do not invent one.
+
+### What an agent may change
+
+Only what the request names (harness default). Keep `src/game/` pure and
+deterministic.
+
+### Secrets and personal data
+
+Never commit `.env` or keys. `.env` is not git-ignored yet (BL-003).
+
+### Approval points
+
+Human sign-off before a merge to `main` or a release (harness default). Commits on
+`main` sync to Lovable (see the block above).
+
+### Before reporting done
+
+Run `lint` and `test` and report the exact commands and output. A red gate is not
+"almost done"; a skipped check is named as skipped, never reported as a pass.
+
 ## Game architecture
 - Game rules live in `src/game/` as pure, seeded-deterministic modules (rules, combat, state reducer); UI in `src/components/game/` only dispatches actions. Why: online play will replay identical fights from a shared seed.
 - Never use Math.random in game logic; use `makeRng(seed)`. Why: determinism across clients.

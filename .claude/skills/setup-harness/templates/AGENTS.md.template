@@ -1,0 +1,50 @@
+# {{project_name}}
+
+{{purpose}}
+
+This is the always-loaded contract: what this project is, where its rules live,
+and what to run before a change is called done. `docs/WORKFLOW.md` carries the
+loop and the command map; this file does not repeat either.
+
+## Stack
+
+{{stack}}
+
+The manifests and the lockfile own the versions. Do not restate one here.
+
+## Where the rules live
+
+- `docs/architecture.md` — architecture rules; the only normative owner.
+- `docs/pipeline.md` — gates, release tier and merge policy.
+- The linter, formatter and test config this repository ships — the limits it
+  enforces are the limits; this file states none of its own.
+- `docs/decisions/` — why a choice was made. Do not reverse one silently.
+
+## Commands this project has
+
+Run them from the repository root with the package manager the project already
+uses. If a command is not listed here, do not invent one.
+
+{{commands}}
+
+## Repository constraints
+
+{{constraints}}
+
+## What an agent may change
+
+{{change_scope}}
+
+## Secrets and personal data
+
+{{secret_policy}}
+
+## Approval points
+
+{{approval_points}}
+
+## Before reporting done
+
+Run the full check — the gate in the list above that runs the others — and
+report the exact command and its output. A red gate is not "almost done"; a
+skipped check is named as skipped, never reported as a pass.

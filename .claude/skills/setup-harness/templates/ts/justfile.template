@@ -1,0 +1,96 @@
+# One surface for humans, hooks and CI: every recipe calls the package script of
+# the same name, so a gate cannot mean two different things. Recipes never
+# install; CI and `fresh` run a frozen install first.
+
+# local gate: format, lint, typecheck and test
+check:
+    npm run check
+
+# check, then every closed gate: audit, lockfile scan, secrets, spelling,
+# links and the optional build
+ci: check spell secrets deps links-online
+    node audit-gate.mjs --fail-on-unavailable
+    npm run docs:check
+    npm run build --if-present
+
+# spelling over the whole tree (the pre-commit hook checks staged files only)
+spell:
+    typos --sort
+
+# secret scan over the whole history; the hook scans only the staged diff
+secrets:
+    gitleaks git --redact --no-banner
+
+# dependency scan from the lockfile, across npm/pnpm/bun and any uv.lock
+deps:
+    osv-scanner scan source -r . --allow-no-lockfiles
+
+# offline link and anchor check; the `links-online` variant reaches the network
+links:
+    lychee --offline --include-fragments --no-progress docs/
+
+# full link check for CI: a dead external URL is only visible online
+links-online:
+    lychee --no-progress docs/
+
+# type gate (tsc --noEmit)
+typecheck:
+    npm run typecheck
+
+# oxlint src test
+lint:
+    npm run lint
+
+# node:test over test/**/*.test.ts
+test:
+    npm test
+
+# node:test in watch mode
+test-watch:
+    npm run test:watch
+
+# node:test with the built-in coverage report
+coverage:
+    npm run coverage
+
+# prettier --write .
+format:
+    npm run format
+
+# prettier --check .
+format-check:
+    npm run format:check
+
+# docs sensor at the repo root
+docs-check:
+    npm run docs:check
+
+# dependency audit: a finding fails, an unreachable registry is named and skipped
+audit:
+    node audit-gate.mjs
+
+# per profile: a library or CLI keeps the script and tsconfig.build.json; an
+# API/backend deletes both and this stays a no-op instead of a broken target
+build:
+    npm run build --if-present
+
+# no install needed: parses the sensor and the gate scripts
+smoke:
+    node docs-check.mjs
+    node --check docs-check.mjs
+    node --check spec-sha.mjs
+    node --check audit-gate.mjs
+
+# remove generated output
+clean:
+    rm -rf dist coverage node_modules
+
+# first install: writes the lockfile CI installs frozen, then normalizes the
+# seeded docs so the first `check` is green instead of a formatting diff
+install:
+    npm install
+    npm run format
+
+# from scratch with the committed lockfile (the CI install)
+fresh: clean
+    npm ci
