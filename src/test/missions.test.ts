@@ -39,10 +39,12 @@ function modestTeam(stage: number) {
   const chosen = plan.slice(0, level);
   const rows: (typeof chosen)[] = [[], [], [], []];
   for (const unit of chosen) {
-    const range = baseStats(DEF_BY_ID.get(unit.defId)!, unit.star).range;
+    const def = DEF_BY_ID.get(unit.defId);
+    if (!def) throw new Error(`Missing Digimon ${unit.defId}`);
+    const range = baseStats(def, unit.star).range;
     rows[range >= 3 ? 3 : range === 2 ? 2 : 0].push(unit);
   }
-  const placed = [];
+  const placed: { uid: string; defId: number; star: 1 | 2 | 3; row: number; col: number }[] = [];
   rows.forEach((group, row) => {
     group.forEach((unit, index) => {
       const col = group.length === 1 ? 3 : Math.round((index * 6) / (group.length - 1));

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useReducer, useState } from "react";
 import { Heart, Swords } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AccountButton } from "@/components/auth/AccountButton";
 import { COMBAT_FRAME_MS } from "@/game/combat";
 import {
   MISSIONS,
@@ -51,6 +52,7 @@ export function Game() {
   if (state.phase === "title") {
     return (
       <main className="flex min-h-dvh flex-col items-center px-6 pb-4 pt-6">
+        <div className="self-end"><AccountButton /></div>
         <div className="flex flex-1 flex-col items-center justify-center text-center">
           <div className="mb-6 flex justify-center gap-2">
             {[
@@ -220,6 +222,7 @@ export function Game() {
             : `Round ${state.round}`}
         </span>
         <span className="flex items-center justify-end gap-1 font-semibold">
+          <AccountButton />
           <Heart className="h-4 w-4 text-primary" /> {state.hp}
         </span>
       </header>
