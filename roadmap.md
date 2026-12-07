@@ -5,6 +5,6 @@
 - [x] Finish digivolution: show each merge with old/new sprites, white flash, and evolution names
 - [x] Highlight owned Digimon on field hover; fix occupied-slot swaps, drop targeting, and transparent drag previews
 - [ ] Lovable Cloud: sign-in, rooms with join codes (next step)
-- [ ] Registration and login with player profiles
-- [ ] Correct crowded-board selection and drop targets
+- [x] Registration and login with player profiles
+- [ ] Correct crowded-board selection and drop targets — needs an exact repro of the wrong pick
 - [ ] Online rounds: pairings between real players, battles replayed from shared seed

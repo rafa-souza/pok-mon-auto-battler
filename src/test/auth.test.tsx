@@ -34,7 +34,7 @@ describe("player accounts", () => {
     render(<AuthPage/>);
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: "tamer@example.com" } });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "test-password" } });
-    fireEvent.submit(screen.getByRole("button", { name: "Sign in", exact: true }).closest("form") as HTMLFormElement);
+    fireEvent.submit(screen.getByRole("button", { name: "Sign in" }).closest("form") as HTMLFormElement);
     await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith({ to: "/account" }));
   });
 
