@@ -7,4 +7,6 @@
 - [ ] Lovable Cloud: sign-in, rooms with join codes (next step)
 - [x] Registration and login with player profiles
 - [ ] Correct crowded-board selection and drop targets — needs an exact repro of the wrong pick
+- [x] Mission progress saved to account (device copy as fallback)
+- [x] Ranked game button (enabled only when signed in)
 - [ ] Online rounds: pairings between real players, battles replayed from shared seed

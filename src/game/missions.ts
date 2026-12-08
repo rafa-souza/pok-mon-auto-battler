@@ -1100,8 +1100,24 @@ export function recordClear(id: MissionId, star: MissionStar) {
   const clears = readClears();
   if (star <= clears[id] || typeof localStorage === "undefined") return clears;
   const next = { ...clears, [id]: star };
-  localStorage.setItem(CLEAR_KEY, JSON.stringify(next));
+  writeClears(next);
   return next;
+}
+
+export function writeClears(clears: Record<MissionId, number>) {
+  if (typeof localStorage !== "undefined") localStorage.setItem(CLEAR_KEY, JSON.stringify(clears));
+}
+
+/** Keep the best star per mission from two records. */
+export function mergeClears(
+  a: Record<MissionId, number>,
+  b: Partial<Record<MissionId, number>>,
+): Record<MissionId, number> {
+  return {
+    devimon: Math.max(a.devimon, clampClear(b.devimon)),
+    etemon: Math.max(a.etemon, clampClear(b.etemon)),
+    myotismon: Math.max(a.myotismon, clampClear(b.myotismon)),
+  };
 }
 
 function clampClear(value: unknown) {

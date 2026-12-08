@@ -14,6 +14,28 @@ export type Database = {
   }
   public: {
     Tables: {
+      mission_clears: {
+        Row: {
+          mission_id: string
+          star: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          mission_id: string
+          star: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          mission_id?: string
+          star?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_id: number

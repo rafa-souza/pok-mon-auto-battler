@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useReducer, useState } from "react";
-import { Heart, Swords } from "lucide-react";
+import { Heart, Lock, Swords } from "lucide-react";
+import { useAuth } from "@/components/auth/auth-context";
+import { syncClears } from "@/game/mission-sync";
 import { Button } from "@/components/ui/button";
 import { AccountButton } from "@/components/auth/AccountButton";
 import { COMBAT_FRAME_MS } from "@/game/combat";
@@ -26,6 +28,8 @@ export function Game() {
   const [highlightField, setHighlightField] = useState<PokeType | null>(null);
   const [highlightLine, setHighlightLine] = useState<number | null>(null);
   const [clears, setClears] = useState(readClears);
+  const { user, loading: authLoading } = useAuth();
+  const userId = user?.id;
   const combat = state.combat;
   const done = combat ? frame >= combat.frames.length - 1 : false;
   const evolution = state.digivolutions[0];
@@ -46,8 +50,14 @@ export function Game() {
 
   useEffect(() => {
     if (state.phase !== "over" || !state.missionCleared || !state.missionId) return;
-    setClears(recordClear(state.missionId, state.missionStar));
-  }, [state.phase, state.missionCleared, state.missionId, state.missionStar]);
+    const next = recordClear(state.missionId, state.missionStar);
+    setClears(next);
+    if (userId) void syncClears(userId, next).then(setClears);
+  }, [state.phase, state.missionCleared, state.missionId, state.missionStar, userId]);
+
+  useEffect(() => {
+    if (userId) void syncClears(userId, readClears()).then(setClears);
+  }, [userId]);
 
   if (state.phase === "title") {
     return (
@@ -86,6 +96,19 @@ export function Game() {
             >
               Missions
             </Button>
+            <Button
+              size="lg"
+              variant="outline"
+              className="font-display"
+              disabled={authLoading || !user}
+              title={user ? "Ranked matches are coming soon" : "Sign in to play ranked"}
+            >
+              {!user && <Lock className="h-4 w-4" />}
+              Ranked game
+            </Button>
+            {!authLoading && !user && (
+              <p className="text-xs text-muted-foreground">Sign in to play ranked</p>
+            )}
           </div>
         </div>
         <p className="max-w-xl text-center text-[11px] leading-relaxed text-muted-foreground/70">
