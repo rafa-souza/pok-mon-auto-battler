@@ -3,7 +3,6 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 
 const mocks = vi.hoisted(() => ({ signUp: vi.fn(), signInWithPassword: vi.fn(), resetPasswordForEmail: vi.fn(), navigate: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: mocks } }));
-vi.mock("@/integrations/lovable", () => ({ lovable: { auth: { signInWithOAuth: vi.fn() } } }));
 vi.mock("@/components/auth/auth-context", () => ({ useAuth: () => ({ user: null, loading: false, recovery: false }) }));
 vi.mock("@tanstack/react-router", async importOriginal => {
   const original = await importOriginal<typeof import("@tanstack/react-router")>();
@@ -45,5 +44,12 @@ describe("player accounts", () => {
     fireEvent.change(screen.getByLabelText("Email"), { target: { value: "tamer@example.com" } });
     fireEvent.submit(screen.getByRole("button", { name: "Send reset link" }).closest("form") as HTMLFormElement);
     await waitFor(() => expect(mocks.resetPasswordForEmail).toHaveBeenCalledWith("tamer@example.com", { redirectTo: `${window.location.origin}/reset-password` }));
+  });
+
+  it("offers only email and password sign-in", () => {
+    render(<AuthPage/>);
+    expect(screen.queryByText(/continue with google/i)).toBeNull();
+    expect(screen.queryByText(/continue with lovable/i)).toBeNull();
+    expect(screen.getByRole("button", { name: "Sign in" })).toBeTruthy();
   });
 });

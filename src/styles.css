@@ -213,17 +213,6 @@
   .mission-ghost {
     opacity: 0.4;
   }
-  .google-sign-in {
-    --google-background: #131314;
-    --google-border: #8e918f;
-    --google-foreground: #e3e3e3;
-    background: var(--google-background);
-    border-color: var(--google-border);
-    color: var(--google-foreground);
-    gap: 10px;
-    padding-inline: 12px;
-    font-weight: 500;
-  }
   .unit-upright {
     transform: rotateX(-46deg);
     transform-origin: 50% 100%;
