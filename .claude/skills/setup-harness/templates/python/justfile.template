@@ -1,0 +1,65 @@
+# Development commands. Run `just` to list them.
+
+dev:
+    uv run python -m REPLACE_ME   # replace with the project's entrypoint
+
+check:
+    uv run ruff check .
+    uv run ruff format --check .
+    uv run mypy .
+    uv run python docs_check.py
+
+ci: check test spell secrets deps links-online
+
+typecheck:
+    uv run mypy .
+
+lint:
+    uv run ruff check .
+
+format:
+    uv run ruff format .
+
+format-check:
+    uv run ruff format --check .
+
+test:
+    uv run pytest
+
+test-watch:
+    uv run pytest -f
+
+docs-check:
+    uv run python docs_check.py
+
+# spelling over the whole tree (the pre-commit hook checks staged files only)
+spell:
+    typos --sort
+
+# secret scan over the whole history; the hook scans only the staged diff
+secrets:
+    gitleaks git --redact --no-banner
+
+# dependency scan from the lockfile: one tool for uv.lock, and any others
+deps:
+    osv-scanner scan source -r . --allow-no-lockfiles
+
+# offline link and anchor check; the `links-online` variant reaches the network
+links:
+    lychee --offline --include-fragments --no-progress docs/
+
+# full link check for CI: a dead external URL is only visible online
+links-online:
+    lychee --no-progress docs/
+
+# Runs without `uv sync`: the sensor is standard library only, and completeness
+# has to be decidable before the toolchain exists.
+smoke:
+    python3 -m py_compile docs_check.py
+    python3 docs_check.py
+
+clean:
+    rm -rf .venv .pytest_cache .ruff_cache .mypy_cache
+
+fresh:
+    uv sync

@@ -1,0 +1,62 @@
+# Pre-commit is fast and offline: staged files plus the type and test gate, all
+# local — including the content secret scan and the spelling pass. Anything that
+# needs the network (the audit, the full link check) runs on pre-push or in CI,
+# so an offline laptop never learns to bypass the hook.
+pre-commit:
+  parallel: true
+  commands:
+    sensitive-files:
+      run: |
+        staged=$(git diff --cached --name-only)
+        for f in $staged; do
+          case "$f" in
+            *.env|*.env.*|*.db|data/*)
+              echo "ERROR: $f looks sensitive — remove it from the stage."
+              exit 1
+              ;;
+          esac
+        done
+    format:
+      glob: "*.{ts,tsx,js,jsx,mjs,cjs,json,md,yml,yaml,css}"
+      run: node_modules/.bin/prettier --write {staged_files}
+      stage_fixed: true
+    lint:
+      glob: "*.{ts,tsx,js,jsx,mjs,cjs}"
+      run: node_modules/.bin/oxlint {staged_files}
+    typecheck:
+      run: npm run typecheck
+    test:
+      run: npm test
+    spell:
+      glob: "*.{ts,tsx,js,jsx,mjs,cjs,json,md,yml,yaml}"
+      # `--force-exclude` keeps the repo's ignores in charge when Lefthook
+      # passes the paths explicitly; `--sort` keeps the output stable.
+      run: typos --force-exclude --sort {staged_files}
+    secrets:
+      # Content scan of the staged diff: the filename list above cannot see a
+      # token pasted into a source file. Offline and fast; the full history
+      # scan is the `secrets` recipe, which CI runs.
+      run: gitleaks git --staged --redact --no-banner
+
+# Pre-push runs the full local set, the optional build, the docs sensor, the
+# offline link check and the audit (fail-open when the registry is unreachable,
+# fail on a real finding).
+pre-push:
+  commands:
+    check:
+      run: npm run check
+    build:
+      run: npm run build --if-present
+    docs-check:
+      run: npm run docs:check
+    links:
+      # Offline: local paths and anchors only, so pre-push never depends on the
+      # network. The external URLs are checked by `just links-online` in CI.
+      run: lychee --offline --include-fragments --no-progress docs/
+    audit:
+      run: node audit-gate.mjs
+
+commit-msg:
+  commands:
+    commitlint:
+      run: node_modules/.bin/commitlint --edit {1}

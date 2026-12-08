@@ -1,0 +1,37 @@
+# Project Name
+
+Brief description of what this project does and who it is for.
+
+## Quick Start
+
+```bash
+just fresh   # install dependencies
+just dev     # start the dev server (if the project has one)
+```
+
+## Commands
+
+| Command           | Action                                      |
+| ----------------- | ------------------------------------------- |
+| `just check`      | typecheck + lint + format + security + docs |
+| `just test`       | run the tests                               |
+| `just ci`         | check + tests                               |
+| `just format`     | format the code                             |
+| `just docs-check` | audit the docs for drift                    |
+
+The stack-specific commands behind these recipes live in the `justfile`.
+
+## Tech Stack
+
+- [Language / runtime]
+- [Framework]
+- [Database]
+- [Key libraries]
+
+## Project Structure
+
+```
+src/          application code
+tests/        tests
+docs/         structured thinking workspace
+```

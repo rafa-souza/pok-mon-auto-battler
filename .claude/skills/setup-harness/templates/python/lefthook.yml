@@ -1,0 +1,45 @@
+pre-commit:
+  commands:
+    sensitive-files:
+      run: |
+        staged=$(git diff --cached --name-only)
+        for f in $staged; do
+          case "$f" in
+            *.env|*.env.*|*.db|data/*)
+              echo "ERROR: $f looks sensitive — remove it from the stage."
+              exit 1
+              ;;
+          esac
+        done
+    lint:
+      run: uv run ruff check .
+    format:
+      run: uv run ruff format --check .
+    typecheck:
+      run: uv run mypy .
+    spell:
+      glob: "*.{py,pyi,toml,md,yml,yaml,json}"
+      # `--force-exclude` keeps the repo's ignores in charge when Lefthook
+      # passes the paths explicitly; `--sort` keeps the output stable.
+      run: typos --force-exclude --sort {staged_files}
+    secrets:
+      # Content scan of the staged diff: the filename list above cannot see a
+      # token pasted into a source file. Offline and fast; the full history
+      # scan is the `secrets` recipe, which CI runs.
+      run: gitleaks git --staged --redact --no-banner
+
+pre-push:
+  commands:
+    test:
+      run: uv run pytest
+    docs-check:
+      run: uv run python docs_check.py
+    links:
+      # Offline: local paths and anchors only, so pre-push never depends on the
+      # network. The external URLs are checked by `just links-online` in CI.
+      run: lychee --offline --include-fragments --no-progress docs/
+
+commit-msg:
+  commands:
+    commitizen:
+      run: uv run cz check --commit-msg-file {1}
