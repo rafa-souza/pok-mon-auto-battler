@@ -14,6 +14,121 @@ export type Database = {
   }
   public: {
     Tables: {
+      match_players: {
+        Row: {
+          avatar_id: number
+          board: NonNullable<Json>
+          created_at: string
+          display_name: string
+          hp: number
+          is_bot: boolean
+          level: number
+          match_id: string
+          slot: number
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          avatar_id?: number
+          board?: NonNullable<Json>
+          created_at?: string
+          display_name: string
+          hp?: number
+          is_bot?: boolean
+          level?: number
+          match_id: string
+          slot: number
+          user_id?: string | null
+        }
+        Update: {
+          avatar_id?: number
+          board?: NonNullable<Json>
+          created_at?: string
+          display_name?: string
+          hp?: number
+          is_bot?: boolean
+          level?: number
+          match_id?: string
+          slot?: number
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_players_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      matches: {
+        Row: {
+          created_at: string
+          id: string
+          mode: string
+          seed: number
+          starts_at: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          mode?: string
+          seed: number
+          starts_at: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          mode?: string
+          seed?: number
+          starts_at?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      matchmaking_tickets: {
+        Row: {
+          id: string
+          last_seen_at: string
+          match_id: string | null
+          mode: string
+          queued_at: string
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          last_seen_at?: string
+          match_id?: string | null
+          mode?: string
+          queued_at?: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          last_seen_at?: string
+          match_id?: string | null
+          mode?: string
+          queued_at?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "matchmaking_tickets_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mission_clears: {
         Row: {
           mission_id: string
@@ -63,7 +178,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      form_normal_matches: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      join_matchmaking: { Args: { p_mode?: string }; Returns: Json }
+      leave_matchmaking: { Args: Record<PropertyKey, never>; Returns: Json }
+      matchmaking_state: { Args: Record<PropertyKey, never>; Returns: Json }
+      refresh_matchmaking: { Args: Record<PropertyKey, never>; Returns: Json }
     }
     Enums: {
       [_ in never]: never
