@@ -10,3 +10,7 @@
 - [x] Mission progress saved to account (device copy as fallback)
 - [x] Ranked game button (enabled only when signed in)
 - [ ] Online rounds: pairings between real players, battles replayed from shared seed
+- [x] Normal matchmaking: authenticated queue, 20-second timeout, eight-player matches with bot backfill
+- [x] Match lobby: live roster, five-second countdown, shared match seed, reconnect and cancel
+- [ ] Online match sync: upload planning boards, resolve pairings and HP from shared snapshots
+- [ ] Ranked matchmaking: rank-band queue and post-match LP persistence

@@ -182,6 +182,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      is_match_player: { Args: { _match_id: string }; Returns: boolean }
       join_matchmaking: { Args: { p_mode?: string }; Returns: Json }
       leave_matchmaking: { Args: Record<PropertyKey, never>; Returns: Json }
       matchmaking_state: { Args: Record<PropertyKey, never>; Returns: Json }

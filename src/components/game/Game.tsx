@@ -21,14 +21,20 @@ import { Bench, MissionTrack, Opponents, Shop, Synergies } from "./Panels";
 import { Sprite, Stars } from "./bits";
 import { Digivolution } from "./Digivolution";
 import type { PokeType } from "@/game/data";
+import { Matchmaking } from "./Matchmaking";
+import type { readyMatch } from "@/game/matchmaking";
+import { leaveMatchmaking } from "@/game/matchmaking.functions";
+import { useServerFn } from "@tanstack/react-start";
 
 export function Game() {
   const [state, dispatch] = useReducer(reducer, undefined, initialState);
   const [frame, setFrame] = useState(0);
   const [highlightField, setHighlightField] = useState<PokeType | null>(null);
   const [highlightLine, setHighlightLine] = useState<number | null>(null);
+  const [matchmakingOpen, setMatchmakingOpen] = useState(false);
   const [clears, setClears] = useState(readClears);
   const { user, loading: authLoading } = useAuth();
+  const leaveOnlineMatch = useServerFn(leaveMatchmaking);
   const userId = user?.id;
   const combat = state.combat;
   const done = combat ? frame >= combat.frames.length - 1 : false;
@@ -37,6 +43,22 @@ export function Game() {
     (id: string) => dispatch({ type: "DIGIVOLUTION_DONE", id }),
     [],
   );
+  const startOnlineMatch = useCallback((match: NonNullable<ReturnType<typeof readyMatch>>) => {
+    dispatch({
+      type: "START_ONLINE",
+      seed: match.seed,
+      matchId: match.matchId,
+      players: match.players,
+      playerSlot: match.slot,
+    });
+    setMatchmakingOpen(false);
+  }, []);
+  const exitToMenu = useCallback(async () => {
+    if (state.mode === "online") {
+      try { await leaveOnlineMatch(); } catch { /* The local menu remains available offline. */ }
+    }
+    dispatch({ type: "MAIN_MENU" });
+  }, [state.mode, leaveOnlineMatch]);
 
   useEffect(() => {
     if (!combat) return;
@@ -84,10 +106,15 @@ export function Game() {
             <Button
               size="lg"
               className="font-display"
-              onClick={() => dispatch({ type: "NEW_GAME", seed: Date.now() >>> 0 })}
+              onClick={() => user
+                ? setMatchmakingOpen(true)
+                : dispatch({ type: "NEW_GAME", seed: Date.now() >>> 0 })}
             >
               Normal game
             </Button>
+            <p className="-mt-1 text-xs text-muted-foreground">
+              {user ? "Online · 8 tamers · bots after 20s" : "Offline practice against bots"}
+            </p>
             <Button
               size="lg"
               variant="secondary"
@@ -116,6 +143,14 @@ export function Game() {
           characters are the property of Toei Animation, Bandai, and their partners. This project is
           not affiliated with or endorsed by them.
         </p>
+        {user && (
+          <Matchmaking
+            userId={user.id}
+            open={matchmakingOpen}
+            onClose={() => setMatchmakingOpen(false)}
+            onStart={startOnlineMatch}
+          />
+        )}
       </main>
     );
   }
@@ -210,9 +245,11 @@ export function Game() {
             <Button
               size="lg"
               className="font-display"
-              onClick={() => dispatch({ type: "NEW_GAME", seed: Date.now() >>> 0 })}
+              onClick={() => state.mode === "online"
+                ? void exitToMenu()
+                : dispatch({ type: "NEW_GAME", seed: Date.now() >>> 0 })}
             >
-              Play again
+              {state.mode === "online" ? "Find another match" : "Play again"}
             </Button>
             <Button variant="secondary" onClick={() => dispatch({ type: "MAIN_MENU" })}>
               Main menu
@@ -233,11 +270,13 @@ export function Game() {
           <button
             type="button"
             className="digi-title font-display text-lg"
-            onClick={() => dispatch({ type: "MAIN_MENU" })}
+            onClick={() => void exitToMenu()}
           >
             Digi Tactics
           </button>
-          <span className="digi-code hidden text-[10px] md:inline">DIGITAL WORLD</span>
+          <span className="digi-code hidden text-[10px] md:inline">
+            {state.mode === "online" ? "ONLINE PREVIEW" : "DIGITAL WORLD"}
+          </span>
         </span>
         <span className="text-center font-display">
           {state.mode === "mission" && state.missionId

@@ -2,6 +2,7 @@ import { clearRoster, incomeAndXp, makeBot, releaseUnits, shopBot, type Bot } fr
 import { simulate, type CombatResult, type Placed } from "./combat";
 import { missionBoard, missionHp, MISSION_BY_ID, type MissionId, type MissionStar } from "./missions";
 import { makeRng } from "./rng";
+import type { MatchPlayer } from "./matchmaking";
 import {
   addXp, BENCH_SIZE, BOARD_ROWS, cost, makePool, REROLL_COST, rollShop,
   roundIncome, sellValue, starCopies, START_GOLD, START_HP, START_LEVEL, XP_COST, XP_PER_BUY, XP_PER_ROUND,
@@ -21,7 +22,8 @@ export interface Digivolution {
 
 export interface GameState {
   phase: "title" | "missions" | "planning" | "combat" | "over";
-  mode: "standard" | "mission";
+  mode: "standard" | "mission" | "online";
+  onlineMatchId: string | null;
   missionId: MissionId | null;
   missionStar: MissionStar;
   missionStage: number;
@@ -50,7 +52,7 @@ const BOT_NAMES = ["Taichi", "Yamato", "Sora", "Koushiro", "Mimi", "Jou", "Taker
 
 export function initialState(): GameState {
   return {
-    phase: "title", mode: "standard", missionId: null, missionStar: 1, missionStage: 0, missionCleared: false,
+    phase: "title", mode: "standard", onlineMatchId: null, missionId: null, missionStar: 1, missionStage: 0, missionCleared: false,
     round: 1, seed: 1, pool: makePool(), shop: [], locked: false,
     gold: 0, level: START_LEVEL, xp: 0, hp: START_HP, streak: 0,
     bench: Array(BENCH_SIZE).fill(null), board: [], bots: [], opponent: null,
@@ -58,11 +60,11 @@ export function initialState(): GameState {
   };
 }
 
-export function newGame(seed: number): GameState {
+export function newGame(seed: number, opponentNames: string[] = BOT_NAMES): GameState {
   const rng = makeRng(seed);
   const pool = makePool();
   const s = initialState();
-  const bots = BOT_NAMES.map((name, i) => shopBot(makeBot(name, 0.35 + ((i * 37) % 60) / 100), pool, rng, 1));
+  const bots = opponentNames.map((name, i) => shopBot(makeBot(name, 0.35 + ((i * 37) % 60) / 100), pool, rng, 1));
   return {
     ...s,
     phase: "planning",
@@ -72,6 +74,11 @@ export function newGame(seed: number): GameState {
     shop: rollShop(START_LEVEL, pool, rng),
     seed: rng.seed(),
   };
+}
+
+export function newOnlineGame(seed: number, matchId: string, players: MatchPlayer[], playerSlot: number): GameState {
+  const opponents = players.filter((player) => player.slot !== playerSlot).map((player) => player.displayName);
+  return { ...newGame(seed, opponents), mode: "online", onlineMatchId: matchId };
 }
 
 export function startMission(id: MissionId, star: MissionStar, seed: number): GameState {
@@ -146,6 +153,7 @@ export function mergeUnits(s: GameState): GameState {
 
 export type Action =
   | { type: "NEW_GAME"; seed: number }
+  | { type: "START_ONLINE"; seed: number; matchId: string; players: MatchPlayer[]; playerSlot: number }
   | { type: "OPEN_MISSIONS" }
   | { type: "START_MISSION"; id: MissionId; star: MissionStar; seed: number }
   | { type: "MAIN_MENU" }
@@ -183,6 +191,9 @@ export function reducer(s: GameState, a: Action): GameState {
   switch (a.type) {
     case "NEW_GAME":
       return newGame(a.seed);
+
+    case "START_ONLINE":
+      return newOnlineGame(a.seed, a.matchId, a.players, a.playerSlot);
 
     case "OPEN_MISSIONS":
       return { ...initialState(), phase: "missions" };
