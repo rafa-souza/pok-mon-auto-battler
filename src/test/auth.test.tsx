@@ -28,6 +28,17 @@ describe("player accounts", () => {
     expect(mocks.navigate).not.toHaveBeenCalled();
   });
 
+  it("opens the main page once a registration is confirmed", async () => {
+    mocks.signUp.mockResolvedValue({ data: { session: { access_token: "test-session" } }, error: null });
+    render(<AuthPage/>);
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Register" }), { button: 0, ctrlKey: false });
+    fireEvent.change(screen.getByLabelText("Tamer name"), { target: { value: "Rafa" } });
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "tamer@example.com" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "test-password" } });
+    fireEvent.submit(screen.getByRole("button", { name: "Create account" }).closest("form") as HTMLFormElement);
+    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith({ to: "/" }));
+  });
+
   it("opens the player's profile after successful password login", async () => {
     mocks.signInWithPassword.mockResolvedValue({ error: null });
     render(<AuthPage/>);

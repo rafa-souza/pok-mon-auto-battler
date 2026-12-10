@@ -37,7 +37,7 @@ export function AuthPage() {
         const { data, error } = await supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: window.location.origin, data: { display_name: name.trim() } } });
         if (error) throw error;
         setPassword("");
-        if (data.session) await navigate({ to: "/account" });
+        if (data.session) await navigate({ to: "/" });
         else setNotice("Check your email to confirm your account before signing in.");
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
