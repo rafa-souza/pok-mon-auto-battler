@@ -28,7 +28,8 @@ import { useServerFn } from "@tanstack/react-start";
 
 export function Game() {
   const [state, dispatch] = useReducer(reducer, undefined, initialState);
-  const [frame, setFrame] = useState(0);
+  // Frame is tied to the combat it belongs to, so a new fight never renders a stale frame from the last one.
+  const [frameState, setFrameState] = useState<{ owner: unknown; f: number }>({ owner: null, f: 0 });
   const [highlightField, setHighlightField] = useState<PokeType | null>(null);
   const [highlightLine, setHighlightLine] = useState<number | null>(null);
   const [matchmakingOpen, setMatchmakingOpen] = useState(false);
@@ -37,6 +38,7 @@ export function Game() {
   const leaveOnlineMatch = useServerFn(leaveMatchmaking);
   const userId = user?.id;
   const combat = state.combat;
+  const frame = frameState.owner === combat ? frameState.f : 0;
   const done = combat ? frame >= combat.frames.length - 1 : false;
   const evolution = state.digivolutions[0];
   const completeEvolution = useCallback(
@@ -62,9 +64,9 @@ export function Game() {
 
   useEffect(() => {
     if (!combat) return;
-    setFrame(0);
+    setFrameState({ owner: combat, f: 0 });
     const id = setInterval(
-      () => setFrame((f) => Math.min(f + 1, combat.frames.length - 1)),
+      () => setFrameState((p) => ({ owner: combat, f: Math.min((p.owner === combat ? p.f : 0) + 1, combat.frames.length - 1) })),
       COMBAT_FRAME_MS,
     );
     return () => clearInterval(id);
@@ -284,7 +286,6 @@ export function Game() {
             : `Round ${state.round}`}
         </span>
         <span className="flex items-center justify-end gap-1 font-semibold">
-          <AccountButton />
           <Heart className="h-4 w-4 text-primary" /> {state.hp}
         </span>
       </header>

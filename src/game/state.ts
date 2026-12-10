@@ -217,7 +217,21 @@ export function reducer(s: GameState, a: Action): GameState {
       if (s.gold < c) return s;
       const slot = s.bench.findIndex((b) => b === null);
       const sameCount = allUnits(s).filter((u) => u.defId === id && u.star === 1).length;
-      if (slot === -1 && sameCount < 2) return { ...s, log: "Bench is full" };
+      if (slot === -1 && sameCount < 2) {
+        // Full bench, one owned copy, and a second copy in the shop: buy both to complete the merge.
+        const other = sameCount === 1 ? s.shop.findIndex((x, i) => i !== a.index && x === id) : -1;
+        if (other === -1 || s.gold < c * 2) return { ...s, log: "Bench is full" };
+        const pair: UnitInst[] = [
+          { uid: `p${s.nextUid}`, defId: id, star: 1 },
+          { uid: `p${s.nextUid + 1}`, defId: id, star: 1 },
+        ];
+        const merged = mergeUnits({
+          ...s, gold: s.gold - c * 2, nextUid: s.nextUid + 2, log: null,
+          shop: s.shop.map((x, i) => (i === a.index || i === other ? null : x)),
+          bench: [...s.bench, ...pair],
+        });
+        return { ...merged, bench: compactBench(merged.bench) };
+      }
       const unit: UnitInst = { uid: `p${s.nextUid}`, defId: id, star: 1 };
       let next: GameState = {
         ...s, gold: s.gold - c, nextUid: s.nextUid + 1,
