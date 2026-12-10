@@ -115,7 +115,7 @@ export function Game() {
               Normal game
             </Button>
             <p className="-mt-1 text-xs text-muted-foreground">
-              {user ? "Online · 8 tamers · bots after 20s" : "Offline practice against bots"}
+              {user ? "Online · 8 tamers" : "Offline practice against bots"}
             </p>
             <Button
               size="lg"

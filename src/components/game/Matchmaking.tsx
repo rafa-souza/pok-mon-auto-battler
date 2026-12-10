@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Bot, Check, LoaderCircle, Search, Shield, Swords, X } from "lucide-react";
+import { Check, LoaderCircle, Search, Shield, Swords, X } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -118,7 +118,7 @@ export function Matchmaking({
             </DialogTitle>
             <DialogDescription className="mx-auto max-w-md">
               {queued
-                ? "Eight tamers launch immediately. Open seats become bots when the search timer ends."
+                ? "Eight tamers launch immediately once the lobby is full."
                 : "The lobby is synchronized. Live opponent board syncing is the next online milestone."}
             </DialogDescription>
           </DialogHeader>
@@ -130,7 +130,7 @@ export function Matchmaking({
               <p className="mt-1 text-sm text-muted-foreground">Tamers ready</p>
               <div className="mt-5 flex items-center gap-2 rounded-full border border-border bg-background/70 px-4 py-2 text-sm">
                 {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <span className="h-2 w-2 rounded-full bg-accent" />}
-                Bots fill open seats in <strong className="text-foreground tabular-nums">{seconds}s</strong>
+                Match starts in <strong className="text-foreground tabular-nums">{seconds}s</strong>
               </div>
             </div>
           ) : (
@@ -141,7 +141,7 @@ export function Matchmaking({
                     <Sprite id={player.avatarId} star={1} size={50} />
                     <span className="mt-1 max-w-full truncate text-xs font-semibold">{player.displayName}</span>
                     <span className="mt-1 flex items-center gap-1 text-[10px] uppercase tracking-wide text-muted-foreground">
-                      {player.slot === state.slot ? <><Check className="h-3 w-3 text-hp" /> You</> : player.isBot ? <><Bot className="h-3 w-3" /> Bot</> : <><Shield className="h-3 w-3 text-accent" /> Tamer</>}
+                      {player.slot === state.slot ? <><Check className="h-3 w-3 text-hp" /> You</> : <><Shield className="h-3 w-3 text-accent" /> Tamer</>}
                     </span>
                   </div>
                 ))}
