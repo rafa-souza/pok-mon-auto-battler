@@ -178,6 +178,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      expire_stale_matches: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       form_normal_matches: {
         Args: Record<PropertyKey, never>
         Returns: undefined

@@ -36,6 +36,20 @@
       "when": 1796807403813,
       "tag": "0004_leave_matched_game",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796993087561,
+      "tag": "0005_expire_stale_match_reconnects",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796993102825,
+      "tag": "0006_drop_abandoned_queue_tickets",
+      "breakpoints": true
     }
   ]
 }
