@@ -50,6 +50,13 @@
       "when": 1796993102825,
       "tag": "0006_drop_abandoned_queue_tickets",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796993244957,
+      "tag": "0007_ranked_matchmaking",
+      "breakpoints": true
     }
   ]
 }

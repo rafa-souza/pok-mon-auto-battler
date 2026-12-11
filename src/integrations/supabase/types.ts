@@ -23,7 +23,10 @@ export type Database = {
           hp: number
           is_bot: boolean
           level: number
+          lp_delta: number | null
           match_id: string
+          placement: number | null
+          rank_index: number | null
           slot: number
           user_id: string | null
         }
@@ -36,7 +39,10 @@ export type Database = {
           hp?: number
           is_bot?: boolean
           level?: number
+          lp_delta?: number | null
           match_id: string
+          placement?: number | null
+          rank_index?: number | null
           slot: number
           user_id?: string | null
         }
@@ -48,7 +54,10 @@ export type Database = {
           hp?: number
           is_bot?: boolean
           level?: number
+          lp_delta?: number | null
           match_id?: string
+          placement?: number | null
+          rank_index?: number | null
           slot?: number
           user_id?: string | null
         }
@@ -97,6 +106,7 @@ export type Database = {
           match_id: string | null
           mode: string
           queued_at: string
+          rank_index: number
           status: string
           user_id: string
         }
@@ -107,6 +117,7 @@ export type Database = {
           match_id?: string | null
           mode?: string
           queued_at?: string
+          rank_index?: number
           status?: string
           user_id: string
         }
@@ -116,6 +127,7 @@ export type Database = {
           match_id?: string | null
           mode?: string
           queued_at?: string
+          rank_index?: number
           status?: string
           user_id?: string
         }
@@ -146,6 +158,25 @@ export type Database = {
         Update: {
           mission_id?: string
           star?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      player_ranks: {
+        Row: {
+          lp: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          lp?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          lp?: number
           updated_at?: string
           user_id?: string
         }
@@ -186,11 +217,20 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      form_ranked_matches: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       is_match_player: { Args: { _match_id: string }; Returns: boolean }
       join_matchmaking: { Args: { p_mode?: string }; Returns: Json }
       leave_matchmaking: { Args: Record<PropertyKey, never>; Returns: Json }
       matchmaking_state: { Args: Record<PropertyKey, never>; Returns: Json }
+      rank_index_for_lp: { Args: { p_lp: number }; Returns: number }
       refresh_matchmaking: { Args: Record<PropertyKey, never>; Returns: Json }
+      report_ranked_result: {
+        Args: { p_match_id: string; p_placement: number }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never
