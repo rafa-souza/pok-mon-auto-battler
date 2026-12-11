@@ -93,7 +93,13 @@ export function Matchmaking({
   useEffect(() => {
     if (!match || started.current === match.matchId) return;
     started.current = match.matchId;
-    onStart(match);
+    onStart({
+      ...match,
+      players: match.players.map((player) => ({
+        ...player,
+        displayName: player.isBot ? player.displayName.replace(/^Bot\s+/i, "") : player.displayName,
+      })),
+    });
   }, [match, onStart]);
 
   const cancel = async () => {
@@ -139,7 +145,7 @@ export function Matchmaking({
                 {state.players.map((player) => (
                   <div key={player.slot} className="match-player" data-you={player.slot === state.slot}>
                     <Sprite id={player.avatarId} star={1} size={50} />
-                    <span className="mt-1 max-w-full truncate text-xs font-semibold">{player.displayName}</span>
+                    <span className="mt-1 max-w-full truncate text-xs font-semibold">{player.isBot ? player.displayName.replace(/^Bot\s+/i, "") : player.displayName}</span>
                     <span className="mt-1 flex items-center gap-1 text-[10px] uppercase tracking-wide text-muted-foreground">
                       {player.slot === state.slot ? <><Check className="h-3 w-3 text-hp" /> You</> : <><Shield className="h-3 w-3 text-accent" /> Tamer</>}
                     </span>
